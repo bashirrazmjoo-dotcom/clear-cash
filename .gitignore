@@ -1,0 +1,27 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build output
+build/
+dist/
+*.egg-info/
+*.spec.bak
+
+# Local data
+*.db
+.clearcash/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
