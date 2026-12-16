@@ -168,3 +168,34 @@ def test_history_roundtrip(fake_windows, tmp_path):
     assert db.get_int("extra_min_age_minutes") == 15
     db.clear_history()
     assert db.list_scans() == [] and db.total_freed() == 0
+
+
+# -------------------------------------------------------------------- crash log
+def test_crashlog_records_exceptions_and_markers(isolated_home):
+    import sys
+    import threading
+
+    from clearcash import crashlog
+
+    path = crashlog.install()
+    assert path is not None and path.exists()
+    crashlog.log("marker one")
+    try:
+        raise ValueError("boom")
+    except ValueError:
+        sys.excepthook(*sys.exc_info())
+
+    def work():
+        raise RuntimeError("worker boom")
+
+    t = threading.Thread(target=work)
+    t.start()
+    t.join()
+    text = path.read_text(encoding="utf-8")
+    assert "started" in text and "marker one" in text
+    assert "UNHANDLED EXCEPTION" in text and "ValueError: boom" in text
+    assert "RuntimeError: worker boom" in text
+    crashlog._file.close()
+    crashlog._file = None
+    sys.excepthook = sys.__excepthook__
+    threading.excepthook = threading.__excepthook__

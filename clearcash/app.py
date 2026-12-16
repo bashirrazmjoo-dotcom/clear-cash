@@ -73,6 +73,9 @@ def main(argv: list[str] | None = None) -> int:
     app.setStyle("Fusion")
     app.setWindowIcon(make_icon())
 
+    from . import crashlog
+
+    crashlog.install()
     ctx = AppContext()
     apply_language(app, detect_language(ctx.db.get_setting("language")))
     shell = Shell(app, ctx, startup=not selftest)

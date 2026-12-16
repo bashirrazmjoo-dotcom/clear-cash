@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
+### Added
+- `crash.log` in `%APPDATA%\ClearCash` records unhandled errors, native crashes (with Python stack) and scan progress markers, to diagnose the program closing by itself after a scan.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

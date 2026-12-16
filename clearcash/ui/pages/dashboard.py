@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 from ... import BRAND, TAGLINE, __version__
+from ... import crashlog
 from ...core.cleaner import fmt_size
 from ...i18n import t
 from ..context import AppContext
@@ -138,12 +139,14 @@ class DashboardPage(QWidget):
         self.btn_cancel.setEnabled(False)
 
     def _done(self, result) -> None:
+        crashlog.log(f"scan finished: {len(result.targets)} folders, {result.total_files} files, cancelled={result.cancelled}")
         self._reset_buttons()
         if result.cancelled:
             self.status.setText(t("Scan cancelled."))
             self.bar.setValue(0)
             return
         self.ctx.set_scan(result)
+        crashlog.log("scan stored; pages refreshed")
         n = len(result.targets)
         if n:
             self.status.setText(t(

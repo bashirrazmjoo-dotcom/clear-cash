@@ -3,6 +3,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QStackedLayout, QVBoxLayout, QWidget
 
+from ... import crashlog
 from ...core.cleaner import fmt_size
 from ...i18n import t
 from ..clean_flow import run_clean_flow
@@ -74,6 +75,7 @@ class ScanResultsPage(QWidget):
             self.selected.setText("")
             return
         self.stack.setCurrentWidget(self.tree)
+        crashlog.log(f"results page: filling tree with {len(res.targets)} folders")
         self.tree.set_targets(res.targets)
         self.summary.setText(t(
             "{size} in {files} files across {n} folders. "

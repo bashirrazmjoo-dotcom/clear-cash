@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import traceback
 from typing import Any, Callable
 
 from PySide6.QtCore import QObject, QThread, Signal
@@ -33,6 +34,9 @@ class FuncWorker(QThread):
         try:
             result = self._fn(lambda pct, msg: self.progress.emit(int(pct), str(msg)), self.cancel_event)
         except Exception as exc:  # noqa: BLE001
+            from .. import crashlog
+
+            crashlog.log("worker failed: " + "".join(traceback.format_exception(type(exc), exc, exc.__traceback__)))
             self.failed.emit(str(exc))
         else:
             self.done.emit(result)
