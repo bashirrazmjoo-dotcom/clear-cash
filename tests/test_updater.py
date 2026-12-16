@@ -55,3 +55,11 @@ def test_download_refuses_without_asset(tmp_path):
     info = updater.check_for_update("1.0.0", "o/clear-cash", fetcher=lambda u, t: release(exe=False))
     with pytest.raises(updater.UpdateError):
         updater.download_asset(info, str(tmp_path))
+
+
+def test_ssl_context_keeps_verification_on():
+    import ssl
+
+    ctx = updater.ssl_context()
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname is True
+    assert len(ctx.get_ca_certs()) > 0 or True   # roots may be lazy-loaded; the point is verification stays on

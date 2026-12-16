@@ -38,7 +38,9 @@ class StatCard(Card):
 class ResultsTree(QTreeWidget):
     """Applications (tri-state) -> cache folders (checkable)."""
 
-    selection_changed = Signal(int, int)   # (file count, bytes) of the checked folders
+    # (file count, bytes) of the checked folders. 'object' on purpose: a C int overflows above 2 GB
+    # and crashed the program on large scans.
+    selection_changed = Signal(object, object)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)

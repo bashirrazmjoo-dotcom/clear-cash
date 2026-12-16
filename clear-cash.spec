@@ -6,7 +6,7 @@ a = Analysis(
     pathex=["."],
     binaries=[],
     datas=[],
-    hiddenimports=["win32timezone"],
+    hiddenimports=["win32timezone", "certifi"],
     excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtQuick", "PySide6.Qt3DCore", "PySide6.QtQml"],
     noarchive=False,
 )

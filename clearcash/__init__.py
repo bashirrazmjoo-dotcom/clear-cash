@@ -1,6 +1,6 @@
 """Clear Cash - Smart Cache Cleaner for Windows."""
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 APP_NAME = "Clear Cash"
 BRAND = "CLEAR CASH"

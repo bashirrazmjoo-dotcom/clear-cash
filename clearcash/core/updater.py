@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import ssl
 import urllib.request
 from dataclasses import dataclass
 from typing import Callable
@@ -53,11 +54,27 @@ def _is_github_url(url: str, hosts: tuple[str, ...] = ALLOWED_DOWNLOAD_HOSTS) ->
     return p.scheme == "https" and (p.hostname or "") in hosts
 
 
+def ssl_context() -> ssl.SSLContext:
+    """Verifying context: the system trust store plus the certifi bundle.
+
+    Windows only knows some root certificates after it has downloaded them on demand, so Python can fail with
+    "unable to get issuer certificate". Adding certifi's roots fixes that without ever turning verification off.
+    """
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+
+        ctx.load_verify_locations(cafile=certifi.where())
+    except Exception:  # noqa: BLE001 - certifi is optional; system roots still apply
+        pass
+    return ctx
+
+
 def _http_get(url: str, timeout: float) -> bytes:
     req = urllib.request.Request(
         url, headers={"User-Agent": f"ClearCash/{__version__}", "Accept": "application/vnd.github+json"}
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - https only, checked by callers
+    with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:  # noqa: S310 - https only
         return resp.read()
 
 
@@ -115,7 +132,7 @@ def download_asset(
     req = urllib.request.Request(info.download_url, headers={"User-Agent": f"ClearCash/{__version__}"})
     digest = hashlib.sha256()
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp, open(dest, "wb") as out:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=30, context=ssl_context()) as resp, open(dest, "wb") as out:  # noqa: S310
             total = int(resp.headers.get("Content-Length") or 0)
             done = 0
             while True:

@@ -212,3 +212,23 @@ def test_language_detection(qapp):
     assert detect_language("en") == "en"
     assert detect_language("") in ("en", "fa")      # follows the system when nothing is saved
     assert detect_language("zz") in ("en", "fa")
+
+
+# --------------------------------------------------------------- regressions from real crash.log
+def test_selection_above_2gb_does_not_overflow(qapp, fake_windows):
+    """Real crash: Signal(int, int) overflowed above 2 GB and killed the app on Windows."""
+    from clearcash.core.models import FileEntry, ScanTarget
+    from clearcash.ui.widgets import ResultsTree
+
+    big = 5 * 1024 ** 3
+    targets = [ScanTarget("a:0", "a", "App A", "Cache", "/x/a", files=[FileEntry("/x/a/f", big)], file_count=1, size_bytes=big),
+               ScanTarget("b:0", "b", "App B", "Cache", "/x/b", files=[FileEntry("/x/b/f", big)], file_count=1, size_bytes=big)]
+    tree = ResultsTree()
+    seen = []
+    tree.selection_changed.connect(lambda files, size: seen.append((files, size)))
+    tree.set_targets(targets)
+    assert seen[-1] == (2, 2 * big)
+    tree.set_all_checked(False)
+    assert seen[-1] == (0, 0)
+    tree.set_all_checked(True)
+    assert seen[-1] == (2, 2 * big)
